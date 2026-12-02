@@ -1,0 +1,5 @@
+outs:
+- md5: 6caac996722c3dcbe2df2447819d7da3
+  size: 3467425
+  hash: md5
+  path: kinopoisk_top5.csv
