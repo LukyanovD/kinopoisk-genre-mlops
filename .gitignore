@@ -3,3 +3,4 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 /kinopoisk_top5.csv
+/split_indices.csv
