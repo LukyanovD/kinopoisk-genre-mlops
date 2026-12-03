@@ -1,0 +1,5 @@
+outs:
+- md5: 972614451c89af52817d4a5fb45507fb
+  size: 30275
+  hash: md5
+  path: split_indices.csv
