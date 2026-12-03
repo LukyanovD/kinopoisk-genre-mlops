@@ -4,3 +4,7 @@ __pycache__/
 .env
 /kinopoisk_top5.csv
 /split_indices.csv
+/mlflow.db
+/mlflow.db-*
+/mlflow-artifacts/
+/mlruns/
