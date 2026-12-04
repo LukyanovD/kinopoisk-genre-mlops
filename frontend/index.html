@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Определение жанра фильма</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #eef0ff;
+      background: #101221;
+      --accent: #c3b5ff;
+      --border: #3a405b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: clamp(32px, 9vw, 112px) 20px 48px;
+      background: radial-gradient(ellipse at top, #302653, #101221 65%);
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    .card {
+      padding: clamp(20px, 5vw, 36px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: #191c2f;
+      box-shadow: 0 20px 60px #08091580;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 160px;
+      padding: 14px 16px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #111426;
+      color: inherit;
+      font: inherit;
+    }
+
+    textarea::placeholder {
+      color: #949dbb;
+    }
+
+    button {
+      margin-top: 16px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #1c1438;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #d7ceff;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    textarea:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    #result {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      background: #242842;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    #result:empty {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    #result[data-state="error"] {
+      border-color: #ffa9b7;
+      background: #372333;
+      color: #ffd9df;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Определение жанра фильма</h1>
+
+    <section class="card" aria-label="Форма определения жанра">
+      <form id="genre-form" novalidate>
+        <label for="description">Краткое описание фильма на русском</label>
+        <textarea
+          id="description"
+          rows="6"
+          maxlength="10000"
+          required
+          placeholder="Например, экипаж космического корабля получает загадочный сигнал…"
+        ></textarea>
+        <button id="submit-button" type="submit">Определить жанр</button>
+      </form>
+
+      <p id="result" role="status"></p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector("#genre-form");
+    const descriptionField = document.querySelector("#description");
+    const button = document.querySelector("#submit-button");
+    const result = document.querySelector("#result");
+
+    function showResult(message, state) {
+      result.textContent = message;
+      result.dataset.state = state;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const description = descriptionField.value.trim();
+
+      if (!/\p{L}/u.test(description)) {
+        showResult("Введите описание фильма, содержащее хотя бы одну букву.", "error");
+        descriptionField.focus();
+        return;
+      }
+
+      button.disabled = true;
+      showResult("Определяем жанр…", "loading");
+
+      try {
+        const response = await fetch("/api/predict", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({description}),
+        });
+
+        if (response.status === 422) {
+          showResult("Проверьте описание: нужен текст с буквами до 10 000 символов.", "error");
+          return;
+        }
+
+        if (!response.ok) {
+          showResult("Сервис временно недоступен. Попробуйте ещё раз.", "error");
+          return;
+        }
+
+        const prediction = await response.json();
+
+        showResult(
+          `Жанр: ${prediction.genre}\nВерсия модели: ${prediction.model_version}`,
+          "success",
+        );
+      } catch {
+        showResult("Не удалось связаться с сервисом. Попробуйте ещё раз.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
