@@ -9,3 +9,4 @@ __pycache__/
 /mlflow-artifacts/
 /mlruns/
 /genre-model
+/.coverage
