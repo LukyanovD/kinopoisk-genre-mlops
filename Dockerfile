@@ -3,6 +3,7 @@ FROM python:3.12.12-slim-bookworm AS builder
 WORKDIR /app
 
 ENV POETRY_VIRTUALENVS_IN_PROJECT=true
+ENV POETRY_REQUESTS_TIMEOUT=120
 
 RUN pip install --no-cache-dir poetry==2.5.1
 
