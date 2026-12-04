@@ -5,3 +5,44 @@
 
 Вход модели — текст из столбца `description`.
 Целевая метка — жанр из столбца `genres`.
+
+
+## Запуск в Docker
+
+Запустите Docker Desktop и откройте PowerShell в корне проекта. Для скачивания модели потребуется настроенный доступ DVC к хранилищу Backblaze B2.
+
+### 1. Скачайте модель
+
+В активированном окружении Poetry выполните:
+
+```powershell
+dvc pull genre-model.dvc
+```
+
+DVC восстановит папку `genre-model` с обученным пайплайном. Сервер MLflow для запуска в Docker не требуется.
+
+### 2. Соберите образ
+
+```powershell
+docker build -t kinopoisk-genre-api:0.1.0 .
+```
+
+### 3. Запустите контейнер
+
+```powershell
+docker run --rm --name kinopoisk-api -p 127.0.0.1:8001:8000 --mount "type=bind,source=${PWD}\genre-model,target=/app/genre-model,readonly" kinopoisk-genre-api:0.1.0
+```
+
+Папка с моделью подключается в режиме только для чтения. Сервис доступен на порту `8001`. После сообщения `Application startup complete` откройте [документацию API](http://127.0.0.1:8001/docs). В ней можно выполнить `GET /health` и `POST /predict`.
+
+### 4. Выполните smoke-тест
+
+Оставьте контейнер запущенным. Откройте **отдельный терминал** в корне проекта и выполните:
+
+```powershell
+python smoke_test.py
+```
+
+Скрипт проверяет `/health` и отправляет описание фильма на `/predict`. При успехе он выводит `Smoke test passed`. Адрес в `BASE_URL` скрипта должен совпадать с адресом контейнера, в этом примере `http://127.0.0.1:8001`.
+
+Чтобы остановить контейнер, нажмите **Ctrl+C** в терминале, где выполняется `docker run`.
