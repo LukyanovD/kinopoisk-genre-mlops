@@ -1,0 +1,15 @@
+{
+  "winner": "LogisticRegression",
+  "run_id": "249a304a9d334a6592859c479b2cfc88",
+  "model_uri": "models:/m-34729a1836de4bda826e51a86f1df631",
+  "dataset_sha256": "eac728489eb374aefc7272ccf9924bc3e34c8cdf1cb54f3b9f6292837897b712",
+  "split_sha256": "cea6ba5a70b555eb30d502797c92b4ffdb628c618cb29be2bf9502c7a07a7e73",
+  "validation_macro_f1": {
+    "Naive Bayes": 0.5664689953158212,
+    "LogisticRegression": 0.6899339032163175,
+    "LinearSVC": 0.6865091908537084
+  },
+  "test_rows": 374,
+  "test_macro_f1": 0.6437858920062064,
+  "test_accuracy": 0.660427807486631
+}
