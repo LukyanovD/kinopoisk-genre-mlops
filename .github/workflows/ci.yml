@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Tests and Docker smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install poetry==2.5.1
+          poetry config virtualenvs.in-project true --local
+          poetry install --no-root
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Check code and formatting
+        run: |
+          ruff check app.py export_model.py smoke_test.py text_preprocessing.py tests
+          ruff format --check app.py export_model.py smoke_test.py text_preprocessing.py tests
+
+      - name: Download model with DVC
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: dvc pull genre-model.dvc
+
+      - name: Run tests and check coverage
+        run: |
+          python -m pytest tests -q \
+            --cov=app \
+            --cov=text_preprocessing \
+            --cov-fail-under=80 \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            --junitxml=pytest-report.xml
+
+      - name: Upload test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            pytest-report.xml
+            coverage.xml
+          if-no-files-found: ignore
+
+      - name: Build Docker image
+        run: docker build -t "kinopoisk-genre-api:${GITHUB_SHA}" .
+
+      - name: Run Docker smoke test
+        run: |
+          docker run -d --name kinopoisk-ci \
+            -p 127.0.0.1:8001:8000 \
+            --mount "type=bind,source=$PWD/genre-model,target=/app/genre-model,readonly" \
+            "kinopoisk-genre-api:${GITHUB_SHA}"
+
+          curl --fail --silent --show-error --retry 20 --retry-all-errors \
+            --retry-delay 1 --max-time 3 http://127.0.0.1:8001/health
+
+          python smoke_test.py
+
+      - name: Remove smoke-test container
+        if: ${{ always() }}
+        run: |
+          if docker container inspect kinopoisk-ci >/dev/null 2>&1; then
+            docker logs kinopoisk-ci
+            docker rm -f kinopoisk-ci
+          fi

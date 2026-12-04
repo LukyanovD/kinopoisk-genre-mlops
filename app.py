@@ -31,9 +31,7 @@ async def lifespan(app: FastAPI):
     if not (model_path / "MLmodel").is_file():
         raise RuntimeError(f"Модель не найдена в {model_path}. Выполни dvc pull.")
 
-    evaluation = json.loads(
-        Path("evaluation.json").read_text(encoding="utf-8")
-    )
+    evaluation = json.loads(Path("evaluation.json").read_text(encoding="utf-8"))
 
     app.state.model = mlflow.sklearn.load_model(str(model_path.resolve()))
     app.state.model_version = evaluation["model_uri"]

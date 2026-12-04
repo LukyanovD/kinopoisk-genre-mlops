@@ -4,7 +4,6 @@ from fastapi.testclient import TestClient
 from app import app
 from text_preprocessing import lemmatize, preprocess
 
-
 GENRES = {"драма", "триллер", "боевик", "фантастика", "мультфильм"}
 
 
