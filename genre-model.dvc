@@ -1,0 +1,6 @@
+outs:
+- md5: 3dadc64d63d9ba6e782f7c482054eb48.dir
+  size: 882044
+  nfiles: 6
+  hash: md5
+  path: genre-model
