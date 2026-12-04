@@ -6,11 +6,8 @@ from tempfile import TemporaryDirectory
 import mlflow
 from mlflow.artifacts import download_artifacts
 
-
 if __name__ == "__main__":
-    evaluation = json.loads(
-        Path("evaluation.json").read_text(encoding="utf-8")
-    )
+    evaluation = json.loads(Path("evaluation.json").read_text(encoding="utf-8"))
 
     mlflow.set_tracking_uri("http://127.0.0.1:5000")
 
