@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!pyproject.toml
+!poetry.lock
+!app.py
+!text_preprocessing.py
+!evaluation.json
