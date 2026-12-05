@@ -10,3 +10,4 @@ __pycache__/
 /mlruns/
 /genre-model
 /.coverage
+/mlflow-review.zip

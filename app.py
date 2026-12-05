@@ -1,5 +1,6 @@
 import json
 import os
+import tomllib
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
@@ -27,11 +28,17 @@ class PredictionResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    model_path = Path(os.getenv("MODEL_PATH", "genre-model"))
+    config = tomllib.loads(Path("project.toml").read_text(encoding="utf-8"))[
+        "inference"
+    ]
+
+    model_path = Path(os.getenv("MODEL_PATH", config["model_path"]))
+    evaluation_path = Path(config["evaluation_path"])
+
     if not (model_path / "MLmodel").is_file():
         raise RuntimeError(f"Модель не найдена в {model_path}. Выполни dvc pull.")
 
-    evaluation = json.loads(Path("evaluation.json").read_text(encoding="utf-8"))
+    evaluation = json.loads(evaluation_path.read_text(encoding="utf-8"))
 
     app.state.model = mlflow.sklearn.load_model(str(model_path.resolve()))
     app.state.model_version = evaluation["model_uri"]
