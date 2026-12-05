@@ -21,7 +21,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --create-home --uid 10001 appuser
 
 COPY --from=builder /app/.venv /app/.venv
-COPY app.py text_preprocessing.py evaluation.json ./
+COPY app.py text_preprocessing.py evaluation.json project.toml ./
 
 USER appuser
 

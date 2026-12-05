@@ -67,6 +67,35 @@ mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.
 Интерфейс MLflow доступен по адресу http://127.0.0.1:5000.
 После запуска сервера можно выполнить ячейки записи экспериментов.
 
+### Просмотр сохранённых экспериментов
+
+Для просмотра исходных запусков скачайте архив через DVC:
+
+```powershell
+dvc pull mlflow-review.zip.dvc
+```
+
+Распакуйте `mlflow-review.zip` в отдельную папку. Внутри должны быть
+`mlflow.db` и `mlflow-artifacts`. Откройте PowerShell в распакованной
+папке с активированным окружением проекта и выполните:
+
+```powershell
+mlflow server --host 127.0.0.1 --port 5001 --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlflow-artifacts
+```
+
+Откройте http://127.0.0.1:5001 и выберите эксперимент
+`kinopoisk-genre-classification`. В нём доступны три запуска:
+`baseline-count-nb`, `tfidf-logistic-regression` и `tfidf-linear-svc`.
+
+Идентификатор запуска и URI итоговой модели находятся в
+[evaluation.json](evaluation.json).
+
+### Конфигурация
+
+В `project.toml` секция `train` содержит пути к данным и параметры итоговой
+модели, а секция `inference` — пути к артефакту и отчёту. Путь к модели можно
+переопределить переменной `MODEL_PATH`. Пример значения есть в `.env.example`.
+
 
 ## Запуск в Docker
 
@@ -147,3 +176,5 @@ flowchart LR
 
 [Успешный запуск CI на main](https://github.com/LukyanovD/kinopoisk-genre-mlops/actions/runs/47369904210)  
 Commit SHA: `1eb46fb6abb3b6bf5764f1d86c2ecf42f1e26346`.
+
+
